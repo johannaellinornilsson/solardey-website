@@ -69,6 +69,13 @@
   <script>
     window.PODCAST_PLAYLIST_ID = "PLt2q5BNHsCB4CUvbBRu5D5ythhycwFcvO";
   </script>
+  <style>
+    /* Podcast hero: text on dark green, episode video below (page-specific, kept here). */
+    .pod-hero { padding-bottom: 96px; }
+    .pod-hero-media { position: relative; z-index: 2; margin-top: 48px; }
+    .pod-hero-media video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0f2913; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
+    @media (max-width: 768px) { .pod-hero { padding-bottom: 56px; } .pod-hero-media { margin-top: 32px; padding: 0; } }
+  </style>
 </head>
 <body>
 <header class="site-nav" role="banner">
@@ -92,12 +99,18 @@
 
 
 <!-- HERO -->
-<section class="page-hero page-hero-photo">
-  <div class="page-hero-photo-bg" style="background-image:url('/assets/images/hero-podcast.jpg')"></div>
+<section class="page-hero page-hero-dark pod-hero">
   <div class="inner">
     <div class="page-hero-eyebrow">The Solardey Podcast</div>
     <h1>More than a podcast. <em>Conversations that connect worlds.</em></h1>
     <p>Researchers, entrepreneurs, policymakers, and community voices — in conversation about how renewable energy contributes to resilient societies and everyday life.</p>
+  </div>
+  <!-- Episode loop, shown whole below the text: it has burned-in logo and name tags, so it can't sit behind the heading. -->
+  <div class="inner pod-hero-media">
+    <video autoplay muted loop playsinline preload="metadata" poster="/assets/images/podcast-hero-poster.webp" aria-label="Prosper Emegoakor and Dr Henrik Ny in conversation on the Solardey Podcast">
+      <source src="/assets/images/podcast-hero.webm" type="video/webm">
+      <source src="/assets/images/podcast-hero.mp4" type="video/mp4">
+    </video>
   </div>
 </section>
 
