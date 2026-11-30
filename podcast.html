@@ -70,11 +70,16 @@
     window.PODCAST_PLAYLIST_ID = "PLt2q5BNHsCB4CUvbBRu5D5ythhycwFcvO";
   </script>
   <style>
-    /* Podcast hero: text on dark green, episode video below (page-specific, kept here). */
-    .pod-hero { padding-bottom: 96px; }
-    .pod-hero-media { position: relative; z-index: 2; margin-top: 48px; }
-    .pod-hero-media video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #0f2913; box-shadow: 0 24px 60px rgba(0,0,0,.35); }
-    @media (max-width: 768px) { .pod-hero { padding-bottom: 56px; } .pod-hero-media { margin-top: 32px; padding: 0; } }
+    /* Podcast hero: episode loop as background (no full overlay, per the hero pattern);
+       a local scrim behind the text block keeps it readable over the faces. */
+    .pod-hero { min-height: min(78vh, 720px); display: flex; align-items: center; }
+    .pod-hero .inner { width: 100%; }
+    .pod-hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 0; background: var(--green-800); }
+    .pod-hero .inner > * { position: relative; }
+    .pod-hero .inner::before { content: ""; position: absolute; inset: -60px -40px -60px -120px; z-index: -1; pointer-events: none;
+      background: radial-gradient(closest-side, rgba(22,56,27,.72) 0%, rgba(22,56,27,.55) 50%, rgba(22,56,27,0) 100%); }
+    .pod-hero .inner { isolation: isolate; }
+    @media (max-width: 768px) { .pod-hero { min-height: 70vh; } .pod-hero .inner::before { inset: -30px -20px; } }
   </style>
 </head>
 <body>
@@ -99,18 +104,18 @@
 
 
 <!-- HERO -->
-<section class="page-hero page-hero-dark pod-hero">
+<section class="page-hero page-hero-photo pod-hero">
+  <!-- Cropped episode loop (no logo or name tags). 4:5 cut for phones; `media` is read once at load. -->
+  <video class="pod-hero-video" autoplay muted loop playsinline preload="metadata" poster="/assets/images/podcast-hero-poster.webp?v=20261130b" aria-hidden="true">
+    <source src="/assets/images/podcast-hero-mobile.webm?v=20261130b" type="video/webm" media="(max-width: 768px)">
+    <source src="/assets/images/podcast-hero-mobile.mp4?v=20261130b" type="video/mp4" media="(max-width: 768px)">
+    <source src="/assets/images/podcast-hero.webm?v=20261130b" type="video/webm">
+    <source src="/assets/images/podcast-hero.mp4?v=20261130b" type="video/mp4">
+  </video>
   <div class="inner">
     <div class="page-hero-eyebrow">The Solardey Podcast</div>
     <h1>More than a podcast. <em>Conversations that connect worlds.</em></h1>
     <p>Researchers, entrepreneurs, policymakers, and community voices — in conversation about how renewable energy contributes to resilient societies and everyday life.</p>
-  </div>
-  <!-- Episode loop, shown whole below the text: it has burned-in logo and name tags, so it can't sit behind the heading. -->
-  <div class="inner pod-hero-media">
-    <video autoplay muted loop playsinline preload="metadata" poster="/assets/images/podcast-hero-poster.webp" aria-label="Prosper Emegoakor and Dr Henrik Ny in conversation on the Solardey Podcast">
-      <source src="/assets/images/podcast-hero.webm" type="video/webm">
-      <source src="/assets/images/podcast-hero.mp4" type="video/mp4">
-    </video>
   </div>
 </section>
 
