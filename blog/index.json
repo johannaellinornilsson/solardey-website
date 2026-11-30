@@ -1,5 +1,19 @@
 [
   {
+    "slug": "the-grid-is-100-years-old",
+    "title": "The Grid Is 100 Years Old. Lund Is Building the Next One.",
+    "date": "2026-11-30",
+    "tags": [
+      "microgrids",
+      "energy-sharing",
+      "sweden",
+      "nigeria"
+    ],
+    "excerpt": "Dr. Henrik Ny of Blekinge Institute of Technology on why the next breakthrough is not a better solar panel but a better way to share the power we already produce, and how Lund is building an open Energy Protocol to do it.",
+    "cover": "/assets/images/blog-henrik-ny.jpg",
+    "mins": 6
+  },
+  {
     "slug": "the-corridor-is-built-now-it-needs-freight",
     "title": "The Corridor Is Built. Now It Needs Freight.",
     "date": "2026-09-10",
