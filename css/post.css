@@ -144,7 +144,8 @@
 .post-figure {
   margin: 44px 0;
 }
-.post-figure img {
+.post-figure img,
+.post-figure video {
   width: 100%;
   height: auto;
   display: block;
