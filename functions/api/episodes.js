@@ -1,18 +1,22 @@
-// Cloudflare Pages Function — proxies a YouTube playlist RSS feed to JSON.
+// Cloudflare Pages Function — returns the videos of a YouTube playlist as JSON.
 //
-// Replaces the unreliable third-party rss2json.com dependency that the site
-// used to fetch episodes from the browser. YouTube's videos.xml feed has no
-// CORS headers, so the browser cannot fetch it directly; this function runs
-// server-side (no CORS) and returns the data the front-end already expects.
+// Source 1: the YouTube Data API (playlistItems.list), used when the Pages
+//           project has a YOUTUBE_API_KEY secret. It is up to date within
+//           minutes of an upload.
+// Source 2: the public videos.xml RSS feed, used when there is no key or the
+//           API call fails. YouTube's RSS feeds can lag by days or answer 503
+//           for long stretches, which is why the API is tried first.
 //
 // Route:    GET /api/episodes?playlist=PLxxxxxxxx
-// Response: { "status": "ok", "items": [ { title, link, pubDate }, ... ] }
-//           link is https://www.youtube.com/watch?v=VIDEO_ID
+// Response: { "status": "ok", "source": "api" | "rss", "items": [ { title, link, pubDate }, ... ] }
+//           newest first; link is https://www.youtube.com/watch?v=VIDEO_ID
 //
-// The shape matches what rss2json returned, so the page scripts only had to
-// swap the request URL.
+// The item shape matches what rss2json used to return, so the page scripts
+// (index.html, sv/index.html, podcast.html, connect.html, js/main.js) need no change.
 
 const DEFAULT_PLAYLIST = 'PLt2q5BNHsCB4CUvbBRu5D5ythhycwFcvO';
+const MAX_ITEMS = 15;          // what the RSS feed returns
+const CACHE_SECONDS = 900;     // 15 min at Cloudflare's edge, per upstream URL
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);
@@ -23,20 +27,64 @@ export async function onRequest(context) {
     return json({ status: 'error', items: [] }, 400);
   }
 
-  const feedUrl =
-    'https://www.youtube.com/feeds/videos.xml?playlist_id=' + playlist;
+  const key = context.env && context.env.YOUTUBE_API_KEY;
+  if (key) {
+    const items = await fromApi(playlist, key);
+    if (items) return json({ status: 'ok', source: 'api', items });
+  }
 
+  const items = await fromRss(playlist);
+  if (items) return json({ status: 'ok', source: 'rss', items });
+  return json({ status: 'error', items: [] }, 502);
+}
+
+// ── YouTube Data API v3 ── playlistItems.list costs 1 quota unit per call
+// (10,000 a day by default); the edge cache keeps us far below that.
+async function fromApi(playlist, key) {
+  const api = 'https://www.googleapis.com/youtube/v3/playlistItems'
+    + '?part=snippet,contentDetails&maxResults=50'
+    + '&playlistId=' + encodeURIComponent(playlist)
+    + '&key=' + encodeURIComponent(key);
+  try {
+    const res = await fetch(api, { cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true } });
+    if (!res.ok) {
+      console.log('YouTube API error ' + res.status + ' for ' + playlist);
+      return null;
+    }
+    const data = await res.json();
+    const items = (data.items || [])
+      .map(it => {
+        const vid = it.contentDetails && it.contentDetails.videoId;
+        // videoPublishedAt is missing for private, deleted and not-yet-public videos.
+        const pub = it.contentDetails && it.contentDetails.videoPublishedAt;
+        const title = it.snippet && it.snippet.title;
+        if (!vid || !pub || !title) return null;
+        return { title, link: 'https://www.youtube.com/watch?v=' + vid, pubDate: pub };
+      })
+      .filter(Boolean)
+      // Pages show items[0] as "latest", so order by publish date, not playlist position.
+      .sort((a, b) => new Date(b.pubDate) - new Date(a.pubDate))
+      .slice(0, MAX_ITEMS);
+    return items;
+  } catch (e) {
+    console.log('YouTube API request failed: ' + e);
+    return null;
+  }
+}
+
+// ── RSS fallback ──
+async function fromRss(playlist) {
+  const feedUrl = 'https://www.youtube.com/feeds/videos.xml?playlist_id=' + playlist;
   let xml;
   try {
     const res = await fetch(feedUrl, {
       headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SolardeyBot/1.0)' },
-      // Edge-cache the upstream feed for 15 minutes to stay well within limits.
-      cf: { cacheTtl: 900, cacheEverything: true },
+      cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true },
     });
-    if (!res.ok) return json({ status: 'error', items: [] }, 502);
+    if (!res.ok) return null;
     xml = await res.text();
   } catch (e) {
-    return json({ status: 'error', items: [] }, 502);
+    return null;
   }
 
   const items = [];
@@ -54,8 +102,7 @@ export async function onRequest(context) {
       pubDate: pub,
     });
   }
-
-  return json({ status: 'ok', items });
+  return items;
 }
 
 // Decode the handful of XML entities YouTube uses in titles.

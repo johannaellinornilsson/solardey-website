@@ -162,6 +162,8 @@ Prosper publishes weekly "field reports" as YouTube Shorts and Instagram Reels; 
 - **Automatic:** `js/main.js` fills every `[data-field-reports]` grid from `/api/episodes?playlist=UUSHYveJNvrEWk6CMoP-FHArXQ` — the channel's auto-generated Shorts playlist ("UUSH" + channel ID without "UC"). So **every** Short on the channel appears, not only field reports; titles are shown without hashtags.
 - **Instagram** is a link to `/reels/` only. Auto-fetching Reels needs Meta's Graph API (Business/Creator account + a token renewed every 60 days) — not set up.
 - If the feed fails, the grid is removed and only the YouTube/Instagram buttons remain.
+- **Feed source:** `functions/api/episodes.js` (used for Shorts and the podcast playlist) reads the **YouTube Data API** (`playlistItems.list`, 1 quota unit per call, edge-cached 15 min) when the Pages project has a `YOUTUBE_API_KEY` secret, and falls back to the public `videos.xml` RSS feed when there is no key or the API fails. The RSS feed can lag by days or return 503 (it did in December 2026, so the "Earthing" Short was missing). The JSON response says which one was used in `source` (`api` or `rss`). Items are sorted newest first.
+- **The API key** is a Google Cloud API key restricted to the YouTube Data API v3, set in Cloudflare → Pages → solardey-website → Settings → Variables and Secrets as an encrypted secret named `YOUTUBE_API_KEY` (Production and Preview), followed by a redeploy. Never commit it; for local testing put it in `.dev.vars` (git-ignored).
 - Testing locally needs the Pages Functions: `npx wrangler pages dev .` (plain `npx serve` returns 404 for `/api/*`).
 
 ---
