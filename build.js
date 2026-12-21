@@ -15,6 +15,8 @@ const path = require('path');
 
 // ── Simple markdown parser (no dependencies) ──
 function parseMarkdown(md) {
+  // Windows checkouts (core.autocrlf) turn posts into CRLF; the parser expects LF.
+  md = md.replace(/\r\n/g, '\n');
   const fmMatch = md.match(/^---\n([\s\S]*?)\n---\n([\s\S]*)$/);
   let frontmatter = {};
   let body = md;
