@@ -141,7 +141,7 @@ All public pages have: canonical, OG tags (with width/height/type/alt), Twitter 
 
 **Sitemap:** lists 7 URLs (/, /about, /podcast, /network, /connect, /blog, + blog posts). Solar Stories excluded while the page is hidden.
 
-**robots.txt:** disallows /intake, /coming-soon, /admin, /solar-stories (hidden). Sitemap referenced.
+**robots.txt:** disallows /intake, /coming-soon, /admin. Sitemap referenced. `/solar-stories` is deliberately **not** disallowed while hidden: Google must be able to crawl it to see the redirect in `_redirects` and drop it from the index.
 
 ---
 
@@ -206,7 +206,7 @@ If a hero text becomes hard to read on a bright image, **don't add a full overla
 ### Un-hiding Solar Stories
 1. Restore the nav link (`<a href="/solar-stories">Solar Stories</a>`) and the footer "Explore" list item on all pages, plus the explore card on connect.html (set `.cn-explore-grid` back to `repeat(4, 1fr)`)
 2. On index.html: remove `style="display:none" aria-hidden="true"` from `section.s-stories`, and point the hero ghost-link back to `/solar-stories` ("Watch Solar Stories")
-3. Remove the `noindex` meta from solar-stories.html, drop `Disallow: /solar-stories` from robots.txt, re-add the URL to sitemap.xml, and delete the `/solar-stories` rules from `_redirects`
+3. Remove the `noindex` meta from solar-stories.html, re-add the URL to sitemap.xml, and delete the `/solar-stories` rules from `_redirects`
 
 ### Launching Solar Stories episodes
 1. Remove `display:none` from the hidden episode-cards section on solar-stories.html

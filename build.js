@@ -207,10 +207,10 @@ function updateBlogPage(posts) {
     const cover = p.cover || '/assets/images/og-image.png';
     return `
       <article class="blog-post-card" data-tags="${Array.isArray(p.tags) ? p.tags.join(' ') : ''}">
-        <a class="blog-post-thumb" href="/blog/${p.slug}.html"><img src="${cover}" alt="${p.title}" loading="lazy"></a>
+        <a class="blog-post-thumb" href="/blog/${p.slug}"><img src="${cover}" alt="${p.title}" loading="lazy"></a>
         <div class="blog-post-body">
           <div class="blog-post-tags">${tags}</div>
-          <h2><a href="/blog/${p.slug}.html">${p.title}</a></h2>
+          <h2><a href="/blog/${p.slug}">${p.title}</a></h2>
           <p>${p.excerpt}</p>
           <div class="blog-post-meta"><span>${p.mins} min read</span><span>${formatDate(p.date)}</span></div>
         </div>
@@ -242,7 +242,7 @@ function updateHomeBlogPreview(posts) {
     .filter(Boolean).map(t => `<span class="s-blog-tag">#${t}</span>`).join('');
 
   const featuredHTML = `
-      <a class="s-blog-feature" href="/blog/${p.slug}.html">
+      <a class="s-blog-feature" href="/blog/${p.slug}">
         <div class="s-blog-feature-media"><img src="${cover}" alt="${p.title}" loading="lazy"></div>
         <div class="s-blog-feature-body">
           <div class="s-blog-tags">${tags}</div>
