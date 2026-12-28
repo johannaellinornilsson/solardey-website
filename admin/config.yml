@@ -2,9 +2,8 @@ backend:
   name: git-gateway
   branch: main
 
-site_url: https://solardey-website.pages.dev
-display_url: https://solardey-website.pages.dev
-
+site_url: https://solardey.com
+display_url: https://solardey.com
 media_folder: "assets/images/uploads"
 public_folder: "/assets/images/uploads"
 
