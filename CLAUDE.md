@@ -5,6 +5,7 @@ This is the **Solardey** website — a Nordic–Africa solar dialogue platform. 
 **Live URL:** `https://solardey.com`
 **Hosting:** Cloudflare Pages (static site)
 **Build:** `node build.js` (only processes blog markdown — site is otherwise static HTML/CSS/JS)
+**Not published:** on Cloudflare (`CF_PAGES=1`) the build ends by deleting `CLAUDE.md`, `README.md`, `.claude/`, `_drafts/`, `_posts/` and `build.js` from the output. Add new internal files to `removeInternalFiles()` in `build.js`. The GitHub repo is public, so drafts can still be read there.
 
 ---
 

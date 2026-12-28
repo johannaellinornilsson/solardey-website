@@ -262,4 +262,16 @@ function updateHomeBlogPreview(posts) {
   }
 }
 
+// The repo root is what Cloudflare Pages publishes, so anything left here is
+// readable on solardey.com. Drop internal files once the build is done.
+// CF_PAGES is only set on Cloudflare: never delete anything in a local checkout.
+function removeInternalFiles() {
+  if (process.env.CF_PAGES !== '1') return;
+  ['CLAUDE.md', 'README.md', '.claude', '_drafts', '_posts', 'build.js'].forEach(name => {
+    fs.rmSync(path.join(__dirname, name), { recursive: true, force: true });
+    console.log(`  ✓ not published: ${name}`);
+  });
+}
+
 build();
+removeInternalFiles();
