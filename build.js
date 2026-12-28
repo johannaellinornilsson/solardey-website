@@ -133,13 +133,15 @@ function generatePostPage({ slug, title, date, tags, excerpt, cover, coverCaptio
     .map(t => `<span class="blog-post-tag">#${t}</span>`)
     .join('');
 
-  let nav = '', footer = '';
+  let nav = '', footer = '', subscribe = '';
   try {
     const indexHTML = fs.readFileSync('index.html', 'utf8');
     const navMatch    = indexHTML.match(/<header class="site-nav"[\s\S]*?<\/header>/);
     const footerMatch = indexHTML.match(/<footer class="site-footer"[\s\S]*?<\/footer>/);
+    const subscribeMatch = indexHTML.match(/<section class="s-subscribe"[\s\S]*?<\/section>/);
     if (navMatch)    nav    = navMatch[0];
     if (footerMatch) footer = footerMatch[0];
+    if (subscribeMatch) subscribe = subscribeMatch[0];
   } catch(e) {}
 
   return `<!DOCTYPE html>
@@ -160,9 +162,9 @@ function generatePostPage({ slug, title, date, tags, excerpt, cover, coverCaptio
   <meta name="twitter:description" content="${excerpt}">
   <meta name="twitter:image" content="${shareImage}">
   <link rel="canonical" href="https://solardey.com/blog/${slug}">
-  <link rel="stylesheet" href="/css/main.css?v=20261130">
-  <link rel="stylesheet" href="/css/pages.css?v=20261130">
-  <link rel="stylesheet" href="/css/post.css?v=20261130">
+  <link rel="stylesheet" href="/css/main.css?v=20261228">
+  <link rel="stylesheet" href="/css/pages.css?v=20261228">
+  <link rel="stylesheet" href="/css/post.css?v=20261228">
   <script>/* Netlify Identity only when an invite/recovery link lands here (Decap CMS) */if(/(invite|recovery|confirmation|email_change)_token=/.test(location.hash)){var s=document.createElement('script');s.src='https://identity.netlify.com/v1/netlify-identity-widget.js';document.head.appendChild(s);}</script>
 </head>
 <body>
@@ -187,9 +189,10 @@ ${nav}
     </div>
   </div>
 </article>
+${subscribe}
 </main>
 ${footer}
-<script src="/js/main.js?v=20261130"></script>
+<script src="/js/main.js?v=20261228"></script>
 </body>
 </html>`;
 }
